@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue'
 import TabelaChamados from '@/components/TabelaChamados.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import { assinarChamado, listarChamados } from '@/services/chamadosService'
 import type { Chamado } from '@/types/chamado'
 
@@ -10,7 +11,7 @@ const enviando = ref(false)
 const erro = ref('') // erro ao carregar a lista
 const erroAcao = ref('') // erro ao assinar, mostrado dentro da modal
 
-const modal = useTemplateRef<HTMLDialogElement>('modal')
+const modal = useTemplateRef<InstanceType<typeof ModalAcoes>>('modal')
 const selecionado = ref<Chamado | null>(null)
 const nomeGestor = ref('') // Nome do gestor que assina o chamado
 
@@ -18,11 +19,11 @@ function abrirModal(chamado: Chamado) {
   selecionado.value = chamado
   nomeGestor.value = ''
   erroAcao.value = ''
-  modal.value?.showModal()
+  modal.value?.abrir()
 }
 
 function fecharModal() {
-  modal.value?.close()
+  modal.value?.fechar()
   selecionado.value = null
 }
 
@@ -74,28 +75,21 @@ onMounted(carregar)
     </template>
   </TabelaChamados>
 
-  <!-- @cancel = tecla Esc: não fecha durante o envio. @close = a modal fechou, por qualquer caminho. -->
-  <dialog
+  <ModalAcoes
     ref="modal"
-    aria-labelledby="titulo-modal"
-    @cancel="enviando && $event.preventDefault()"
-    @close="selecionado = null"
+    titulo="Assinar chamado"
+    texto-confirmar="Confirmar assinatura"
+    :erro="erroAcao"
+    :enviando="enviando"
+    @confirmar="confirmar"
+    @fechou="selecionado = null"
   >
-    <form @submit.prevent="confirmar">
-      <h2 id="titulo-modal">Assinar chamado nº {{ selecionado?.id }}</h2>
-      <div>{{ selecionado?.titulo }}</div>
-
+    <template #conteudo>
+      <p>Chamado nº {{ selecionado?.id }}: {{ selecionado?.titulo }}</p>
       <label>
         Nome do gestor
         <input v-model="nomeGestor" type="text" :disabled="enviando" />
       </label>
-
-      <p v-if="erroAcao" class="erro" role="alert">{{ erroAcao }}</p>
-
-      <div class="acoes">
-        <button type="button" class="botao secundario" :disabled="enviando" @click="fecharModal">Cancelar</button>
-        <button type="submit" class="botao" :disabled="enviando">{{ enviando ? 'Enviando...' : 'Confirmar assinatura' }}</button>
-      </div>
-    </form>
-  </dialog>
+    </template>
+  </ModalAcoes>
 </template>

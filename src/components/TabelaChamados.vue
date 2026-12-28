@@ -35,7 +35,7 @@ defineProps<{
           <td>{{ chamado.id }}</td>
           <td><RouterLink :to="`/chamados/${chamado.id}`">{{ chamado.titulo }}</RouterLink></td>
           <td>{{ chamado.solicitante }}</td>
-          <td v-if="mostrarDocumento">{{ chamado.documentoNome }}</td>
+          <td class="texto" v-if="mostrarDocumento">{{ chamado.documentoNome }}</td>
           <td><StatusBadge :status="chamado.status" /></td>
           <td v-if="$slots.acoes"><slot name="acoes" :chamado="chamado" /></td>
         </tr>
