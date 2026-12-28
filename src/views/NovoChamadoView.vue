@@ -69,8 +69,11 @@ async function enviar() {
 
     <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
 
-    <button class="botao" :disabled="enviando">
-      {{ enviando ? 'Enviando...' : 'Enviar chamado' }}
-    </button>
+    <div  class="acoes margin-top-base">
+      <button type="submit" class="botao" :disabled="enviando">
+        {{ enviando ? 'Enviando...' : 'Enviar chamado' }}
+      </button>
+      <button type="button" class="botao secundario" @click="router.back()">Voltar</button>
+    </div>
   </form>
 </template>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import TabelaChamados from '@/components/TabelaChamados.vue'
 import { aprovarChamado, listarChamados, recusarChamado } from '@/services/chamadosService'
 import type { Chamado } from '@/types/chamado'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 
 const chamados = ref<Chamado[]>([])
 const carregando = ref(true)
@@ -17,7 +18,7 @@ const erroAcao = ref('')
 const enviando = ref(false)
 
 // Uma modal só para as duas ações: a variável "acao" decide o que aparece nela.
-const modal = useTemplateRef<HTMLDialogElement>('modal')
+const modal = useTemplateRef<InstanceType<typeof ModalAcoes>>('modal')
 
 async function carregar() {
   erro.value = ''
@@ -30,15 +31,13 @@ async function carregar() {
   }
 }
 
-async function abrir(chamado: Chamado, novaAcao: 'aprovar' | 'recusar') {
+function abrir(chamado: Chamado, novaAcao: 'aprovar' | 'recusar') {
   selecionado.value = chamado
   acao.value = novaAcao
   motivo.value = ''
   arquivo.value = undefined
   erroAcao.value = ''
-
-  await nextTick() // espera o Vue desenhar o formulário dentro da modal
-  modal.value?.showModal()
+  modal.value?.abrir()
 }
 
 // v-model não funciona em input de arquivo, por isso lemos o arquivo no @change.
@@ -59,7 +58,7 @@ async function confirmar() {
     } else {
       await recusarChamado(id, motivo.value)
     }
-    modal.value?.close()
+    modal.value?.fechar()
     selecionado.value = null
     await carregar() // = Refresh Data
   } catch (e) {
@@ -89,35 +88,28 @@ onMounted(carregar)
     </template>
   </TabelaChamados>
 
-  <!-- @cancel = tecla Esc: não fecha durante o envio. @close = a modal fechou, por qualquer caminho. -->
-  <dialog
+  <ModalAcoes
     ref="modal"
-    aria-labelledby="titulo-modal"
-    @cancel="enviando && $event.preventDefault()"
-    @close="selecionado = null"
+    :titulo="acao === 'aprovar' ? 'Aprovar chamado' : 'Recusar chamado'"
+    :texto-confirmar="acao === 'aprovar' ? 'Confirmar aprovação' : 'Confirmar recusa'"
+    :erro="erroAcao"
+    :enviando="enviando"
+    :perigo="acao === 'recusar'"
+    @confirmar="confirmar"
+    @fechou="selecionado = null"
   >
-    <!-- O v-if recria o formulário a cada abertura, o que limpa o campo de arquivo. -->
-    <form v-if="selecionado" @submit.prevent="confirmar">
-      <h2 id="titulo-modal">{{ acao === 'aprovar' ? 'Aprovar' : 'Recusar' }} chamado nº {{ selecionado.id }}</h2>
-      <div>{{ selecionado.titulo }}</div>
-
-      <label v-if="acao === 'aprovar'">
-        Documento de comprovação
-        <input type="file" :disabled="enviando" @change="escolherArquivo" />
-      </label>
-      <label v-else>
-        Motivo da recusa
-        <textarea v-model="motivo" rows="3" :disabled="enviando"></textarea>
-      </label>
-
-      <p v-if="erroAcao" class="erro" role="alert">{{ erroAcao }}</p>
-
-      <div class="acoes">
-        <button type="button" class="botao secundario" :disabled="enviando" @click="modal?.close()">Cancelar</button>
-        <button class="botao" :class="{ perigo: acao === 'recusar' }" :disabled="enviando">
-          {{ enviando ? 'Enviando...' : acao === 'aprovar' ? 'Confirmar aprovação' : 'Confirmar recusa' }}
-        </button>
-      </div>
-    </form>
-  </dialog>
+    <template #conteudo>
+      <template v-if="selecionado">
+        <p>Chamado nº {{ selecionado.id }}: {{ selecionado.titulo }}</p>
+        <label v-if="acao === 'aprovar'">
+          Documento de comprovação
+          <input type="file" :disabled="enviando" @change="escolherArquivo" />
+        </label>
+        <label v-else>
+          Motivo da recusa
+          <textarea v-model="motivo" rows="3" :disabled="enviando"></textarea>
+        </label>
+      </template>
+    </template>
+  </ModalAcoes>
 </template>

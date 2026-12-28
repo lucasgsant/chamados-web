@@ -19,11 +19,11 @@ function abrirModal(chamado: Chamado) {
   selecionado.value = chamado
   nomeGestor.value = ''
   erroAcao.value = ''
-  modal.value?.showModal()
+  modal.value?.abrir()
 }
 
 function fecharModal() {
-  modal.value?.close()
+  modal.value?.fechar()
   selecionado.value = null
 }
 
@@ -75,7 +75,6 @@ onMounted(carregar)
     </template>
   </TabelaChamados>
 
-
   <ModalAcoes
     ref="modal"
     titulo="Assinar chamado"
@@ -83,40 +82,14 @@ onMounted(carregar)
     :erro="erroAcao"
     :enviando="enviando"
     @confirmar="confirmar"
-    @fechou="fecharModal"
-  > 
-
-  <template #conteudo>
-    <p>Chamado nº {{ selecionado?.id }}: {{ selecionado?.titulo }}</p>
-    <label>
-      Nome do gestor
-      <input v-model="nomeGestor" type="text" :disabled="enviando" />
-    </label>  
-  </template>
-  </ModalAcoes>
-
-  <!-- @cancel = tecla Esc: não fecha durante o envio. @close = a modal fechou, por qualquer caminho. -->
-  <dialog
-    ref="modal"
-    aria-labelledby="titulo-modal"
-    @cancel="enviando && $event.preventDefault()"
-    @close="selecionado = null"
+    @fechou="selecionado = null"
   >
-    <form @submit.prevent="confirmar">
-      <h2 id="titulo-modal">Assinar chamado nº {{ selecionado?.id }}</h2>
-      <div>{{ selecionado?.titulo }}</div>
-
+    <template #conteudo>
+      <p>Chamado nº {{ selecionado?.id }}: {{ selecionado?.titulo }}</p>
       <label>
         Nome do gestor
         <input v-model="nomeGestor" type="text" :disabled="enviando" />
       </label>
-
-      <p v-if="erroAcao" class="erro" role="alert">{{ erroAcao }}</p>
-
-      <div class="acoes">
-        <button type="button" class="botao secundario" :disabled="enviando" @click="fecharModal">Cancelar</button>
-        <button type="submit" class="botao" :disabled="enviando">{{ enviando ? 'Enviando...' : 'Confirmar assinatura' }}</button>
-      </div>
-    </form>
-  </dialog>
+    </template>
+  </ModalAcoes>
 </template>
