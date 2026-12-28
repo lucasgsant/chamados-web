@@ -1,19 +1,13 @@
 <script setup lang="ts">
 // Componente = Block do OutSystems. As props são os Input Parameters.
 import type { StatusChamado } from '@/types/chamado'
+import { RotulosStatus } from '@/types/chamado'
 
 defineProps<{ status: StatusChamado }>()
-
-const rotulos: Record<StatusChamado, string> = {
-  EmRevisao: 'Em revisão',
-  Recusado: 'Recusado',
-  AguardandoAssinatura: 'Aguardando assinatura',
-  Finalizado: 'Finalizado',
-}
 </script>
 
 <template>
-  <span class="badge" :class="status">{{ rotulos[status] }}</span>
+  <span class="badge" :class="status">{{ RotulosStatus[status] }}</span>
 </template>
 
 <!-- "scoped": este CSS só vale para este componente -->

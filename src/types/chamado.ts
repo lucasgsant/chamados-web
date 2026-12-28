@@ -19,5 +19,12 @@ export interface Chamado {
   assinadoPor?: string
 }
 
+export const RotulosStatus: Record<StatusChamado, string> = {
+  EmRevisao: 'Em revisão',
+  Recusado: 'Recusado',
+  AguardandoAssinatura: 'Aguardando assinatura',
+  Finalizado: 'Finalizado',
+}
+
 // O que o formulário envia. O resto (id, status, data) quem define é o "servidor".
 export type NovoChamado = Pick<Chamado, 'titulo' | 'categoria' | 'descricao' | 'solicitante'>

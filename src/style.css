@@ -184,3 +184,13 @@ dialog .acoes { justify-content: flex-end; }
 .padding-y-base { padding-block: var(--space-base); }
 .padding-y-m { padding-block: var(--space-m); }
 .padding-y-l { padding-block: var(--space-l); }
+
+/* Utilitário de layout, também com o nome do OutSystems UI. */
+.display-flex { display: flex; }
+
+.gap-none { gap: var(--space-none); }
+.gap-xs { gap: var(--space-xs); }
+.gap-s { gap: var(--space-s); }
+.gap-base { gap: var(--space-base); }
+.gap-m { gap: var(--space-m); }
+.gap-l { gap: var(--space-l); }
