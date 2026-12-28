@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue'
 import TabelaChamados from '@/components/TabelaChamados.vue'
+import ModalAcoes from '@/components/ModalAcoes.vue'
 import { assinarChamado, listarChamados } from '@/services/chamadosService'
 import type { Chamado } from '@/types/chamado'
 
@@ -10,7 +11,7 @@ const enviando = ref(false)
 const erro = ref('') // erro ao carregar a lista
 const erroAcao = ref('') // erro ao assinar, mostrado dentro da modal
 
-const modal = useTemplateRef<HTMLDialogElement>('modal')
+const modal = useTemplateRef<InstanceType<typeof ModalAcoes>>('modal')
 const selecionado = ref<Chamado | null>(null)
 const nomeGestor = ref('') // Nome do gestor que assina o chamado
 
@@ -73,6 +74,26 @@ onMounted(carregar)
       <button type="button" class="botao" :disabled="enviando" @click="abrirModal(chamado)">Assinar</button>
     </template>
   </TabelaChamados>
+
+
+  <ModalAcoes
+    ref="modal"
+    titulo="Assinar chamado"
+    texto-confirmar="Confirmar assinatura"
+    :erro="erroAcao"
+    :enviando="enviando"
+    @confirmar="confirmar"
+    @fechou="fecharModal"
+  > 
+
+  <template #conteudo>
+    <p>Chamado nº {{ selecionado?.id }}: {{ selecionado?.titulo }}</p>
+    <label>
+      Nome do gestor
+      <input v-model="nomeGestor" type="text" :disabled="enviando" />
+    </label>  
+  </template>
+  </ModalAcoes>
 
   <!-- @cancel = tecla Esc: não fecha durante o envio. @close = a modal fechou, por qualquer caminho. -->
   <dialog
