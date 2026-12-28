@@ -3,10 +3,7 @@
 import type { StatusChamado } from '@/types/chamado'
 import { RotulosStatus } from '@/types/chamado'
 
-
 defineProps<{ status: StatusChamado }>()
-
-
 </script>
 
 <template>
